@@ -204,7 +204,7 @@ shift + cmd + ctrl + alt - p : yabai -m window --toggle sticky;\
               yabai -m window --toggle pip
 
 # open terminal
-cmd + ctrl + alt - return : open -a iTerm -n
+cmd + ctrl + alt - return : osascript -e 'tell application "iTerm" to create window with default profile'
 # open finder
 cmd + ctrl + alt - x : open ~
 
