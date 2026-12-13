@@ -77,6 +77,16 @@ YABAI_ACTIVE_WINDOW=$(yabai -m query --windows --window 2>/dev/null || echo null
 
 MIC_VOLUME=$(osascript -e 'input volume of (get volume settings)')
 
+# Default output/input device and all choices, from mic-auto-switch's tools
+audio_devices() {
+    "$HOME/.local/scripts/$1" list 2>/dev/null | jq -R -s -c '
+        def name: sub(" \\[DEFAULT\\]"; "") | sub(" \\[SYSTEM\\]"; "");
+        split("\n") | map(select(length > 0))
+        | {current: (map(select(contains(" [DEFAULT]")) | name) | first // ""), devices: map(name)}'
+}
+AUDIO_OUTPUT=$(audio_devices set_audio_output)
+AUDIO_INPUT=$(audio_devices set_audio_input)
+
 echo $(cat <<-EOF
 {
     "datetime": {
@@ -96,6 +106,10 @@ echo $(cat <<-EOF
         "ssid":  "$WIFI_SSID"
     },
     "mic": $MIC_VOLUME,
+    "audio": {
+        "output": $AUDIO_OUTPUT,
+        "input": $AUDIO_INPUT
+    },
     "skhd_mode": "$SKHD_MODE",
     "yabai_active_window": $YABAI_ACTIVE_WINDOW
 }
