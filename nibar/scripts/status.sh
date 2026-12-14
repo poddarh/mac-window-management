@@ -77,7 +77,8 @@ YABAI_ACTIVE_WINDOW=$(yabai -m query --windows --window 2>/dev/null || echo null
 
 MIC_VOLUME=$(osascript -e 'input volume of (get volume settings)')
 
-# Default output/input device and all choices, from mic-auto-switch's tools
+# Default output/input device and all choices, from mic-auto-switch's tools.
+# The device menu gets the choices from here, since listing them when it opens is slow.
 audio_devices() {
     "$HOME/.local/scripts/$1" list 2>/dev/null | jq -R -s -c '
         def name: sub(" \\[DEFAULT\\]"; "") | sub(" \\[SYSTEM\\]"; "");

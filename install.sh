@@ -132,6 +132,9 @@ yabai --start-service || echo "yabai service may already be running"
 echo "Starting skhd..."
 skhd --start-service || echo "skhd service may already be running"
 
+echo "Starting nibar audio menu helper..."
+"$SCRIPT_DIR/nibar/scripts/install-audio-menu.sh"
+
 # Apply macOS defaults (Dock, Desktop, etc.)
 "$SCRIPT_DIR/macos/defaults.sh"
 

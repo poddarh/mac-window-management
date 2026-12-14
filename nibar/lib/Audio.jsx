@@ -1,10 +1,11 @@
 import { run } from "uebersicht";
-import styles from "./styles.jsx";
 import Separator from "./Separator.jsx";
 
+// Nerd Font icons all report one cell of width but draw wider or narrower, so
+// each icon gets a slot sized to leave the same visible gap (~12px) before the name.
 const kinds = {
-  output: { icon: "\uf028", tool: "set_audio_output" }, // Font Awesome volume-up
-  input: { icon: "\uf130", tool: "set_audio_input" } // Font Awesome microphone
+  output: { icon: "\uf028", iconWidth: "1.7em" }, // Font Awesome volume-up
+  input: { icon: "\uf130", iconWidth: "1.25em" } // Font Awesome microphone
 };
 
 const MAX_NAME_LENGTH = 20;
@@ -18,63 +19,37 @@ const rowStyle = {
 
 const clickable = { cursor: "pointer" };
 
-// Some Nerd Font icons draw wider than one cell, so give every icon the same wider slot
-const iconStyle = { display: "inline-block", width: "1.7em" };
+const iconStyle = kind => ({ display: "inline-block", width: kinds[kind].iconWidth });
 
 const shorten = name =>
   name.length > MAX_NAME_LENGTH ? name.slice(0, MAX_NAME_LENGTH - 1) + "…" : name;
 
 const shellQuote = text => `'${text.replace(/'/g, "'\\''")}'`;
 
-const withSeparators = items =>
-  items.flatMap((item, i) => (i === 0 ? [item] : [<Separator key={`separator-${i}`} />, item]));
+// Read by the nibar/scripts/audio-menu.js helper, which shows the device menu
+const MENU_FIFO = "/tmp/nibar-audio-menu.fifo";
 
-const select = (kind, name, dispatch) => {
-  dispatch({ type: "AUDIO_PICKER", kind: null });
+// Opened read-write (1<>) so the write can't block when the helper isn't running
+const openMenu = (kind, devices) =>
   run(
-    `$HOME/.local/scripts/${kinds[kind].tool} set ${shellQuote(name)}; $HOME/.yabai/lib/refresh_bar.sh status`
+    `[ -p ${MENU_FIFO} ] && printf '%s\\n' ${shellQuote(`${kind} ${JSON.stringify(devices)}`)} 1<> ${MENU_FIFO}`
   );
-};
 
-const render = ({ output, picker, dispatch }) => {
+const render = ({ output }) => {
   if (typeof output === "undefined") return null;
-  const toggle = kind =>
-    dispatch({ type: "AUDIO_PICKER", kind: picker === kind ? null : kind });
-
-  if (picker) {
-    const { current, devices } = output[picker];
-    const choices = devices.map(name =>
-      name === current ? (
-        <div key={name} style={{ color: styles.colors.accent, fontWeight: 700 }}>
-          [{shorten(name)}]
-        </div>
-      ) : (
-        <div
-          key={name}
-          style={{ ...clickable, color: styles.colors.fg }}
-          onClick={() => select(picker, name, dispatch)}
-        >
-          {shorten(name)}
-        </div>
-      )
-    );
-    return (
-      <div style={rowStyle}>
-        <div style={{ ...clickable, ...iconStyle }} onClick={() => toggle(picker)}>
-          {kinds[picker].icon}
-        </div>
-        {withSeparators(choices)}
-      </div>
-    );
-  }
-
-  const current = Object.keys(kinds).map(kind => (
-    <div key={kind} style={clickable} onClick={() => toggle(kind)}>
-      <span style={iconStyle}>{kinds[kind].icon}</span>
+  const items = Object.keys(kinds).map(kind => (
+    <div key={kind} style={clickable} onClick={() => openMenu(kind, output[kind])}>
+      <span style={iconStyle(kind)}>{kinds[kind].icon}</span>
       {shorten(output[kind].current)}
     </div>
   ));
-  return <div style={rowStyle}>{withSeparators(current)}</div>;
+  return (
+    <div style={rowStyle}>
+      {items[0]}
+      <Separator />
+      {items[1]}
+    </div>
+  );
 };
 
 export default render;
