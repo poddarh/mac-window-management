@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# Install and (re)start the LaunchAgent for audio-menu.js. It is kept running
+# Install and (re)start the LaunchAgent for audio-menu.jxa. It is kept running
 # so nibar's speaker/mic menu opens instantly on click.
+# The helper must not end in .js: Übersicht loads every .js file under its
+# widgets folder (outside lib/, src/ and node_modules/) as a widget.
 
 set -e
 
@@ -22,7 +24,7 @@ cat > "$PLIST" << EOF
         <string>/usr/bin/osascript</string>
         <string>-l</string>
         <string>JavaScript</string>
-        <string>$SCRIPT_DIR/audio-menu.js</string>
+        <string>$SCRIPT_DIR/audio-menu.jxa</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
@@ -37,7 +39,7 @@ cat > "$PLIST" << EOF
 EOF
 
 # Stop a helper started by hand too, or two would read the same FIFO
-pkill -f "osascript -l JavaScript .*audio-menu.js" 2>/dev/null || true
+pkill -f "osascript -l JavaScript .*audio-menu" 2>/dev/null || true
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "✓ Started nibar audio menu helper ($LABEL)"

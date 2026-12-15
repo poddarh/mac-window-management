@@ -26,7 +26,7 @@ const shorten = name =>
 
 const shellQuote = text => `'${text.replace(/'/g, "'\\''")}'`;
 
-// Read by the nibar/scripts/audio-menu.js helper, which shows the device menu
+// Read by the nibar/scripts/audio-menu.jxa helper, which shows the device menu
 const MENU_FIFO = "/tmp/nibar-audio-menu.fifo";
 
 // Opened read-write (1<>) so the write can't block when the helper isn't running
