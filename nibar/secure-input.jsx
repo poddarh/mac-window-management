@@ -7,6 +7,8 @@ const style = {
   bottom: "0px",
   left: "50%",
   transform: "translateX(-50%)",
+  // Long device names push the status items past the middle of the bar, so stay in front of them
+  zIndex: 10,
   overflow: "hidden",
   whiteSpace: "nowrap",
   ...typographyStyle
